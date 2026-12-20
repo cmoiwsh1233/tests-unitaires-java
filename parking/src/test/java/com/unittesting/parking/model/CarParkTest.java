@@ -80,4 +80,16 @@ class CarParkTest {
         assertThat(park.enter()).isEmpty();
         verifyNoInteractions(entryBarrier, printer);
     }
+
+    @Test
+    void ticketNumbersNeverRepeated() {
+        Ticket first = park.enter().orElseThrow();
+        Ticket second = park.enter().orElseThrow();
+        when(terminal.charge(anyInt())).thenReturn(true);
+        Ticket replacement = park.lostTicket().orElseThrow();
+
+        assertThat(first.number()).isEqualTo(1);
+        assertThat(second.number()).isEqualTo(2);
+        assertThat(replacement.number()).isEqualTo(3);
+    }
 }
