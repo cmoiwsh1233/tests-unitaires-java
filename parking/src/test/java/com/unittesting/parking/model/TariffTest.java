@@ -50,4 +50,11 @@ class TariffTest {
         assertThat(tariff.price(time("19:30"), time("21:30"))).isEqualTo(340);
         assertThat(tariff.price(time("07:30"), time("09:30"))).isEqualTo(340);
     }
+
+    @ParameterizedTest
+    @CsvSource({"24,0,1800", "25,0,2040", "48,0,3600", "48,30,3840"})
+    void capAppliesToEveryTwentyFourHours(int hours, int minutes, int expected) {
+        var entry = time("10:00");
+        assertThat(tariff.price(entry, entry.plusHours(hours).plusMinutes(minutes))).isEqualTo(expected);
+    }
 }
