@@ -193,4 +193,67 @@ class CarParkTest {
         assertThat(park.enter().orElseThrow().number()).isGreaterThan(second.number());
         assertThat(park.freeSpaces()).isZero();
     }
+
+    @Test
+    void capacityMustBePositive() {
+        for (int capacity : new int[]{0, -1}) {
+            assertThatThrownBy(() -> new CarPark(capacity, clock, new Tariff(),
+                    entryBarrier, exitBarrier, printer, terminal))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void entryPrintsTicketAndOpensBarrier() {
+        ZonedDateTime arrival = park.now();
+        Ticket ticket = park.enter().orElseThrow();
+
+        assertThat(ticket.entry()).isEqualTo(arrival);
+        assertThat(ticket.isUsed()).isFalse();
+        assertThat(park.capacity()).isEqualTo(2);
+        assertThat(park.freeSpaces()).isEqualTo(1);
+        var order = inOrder(printer, entryBarrier);
+        order.verify(printer).print(ticket);
+        order.verify(entryBarrier).open();
+        verifyNoInteractions(exitBarrier, terminal);
+    }
+
+    @Test
+    void unpaidTicketCannotOpenExitBarrier() {
+        Ticket ticket = park.enter().orElseThrow();
+        clock.advance(Duration.ofHours(1));
+
+        assertThat(park.exit(ticket)).isFalse();
+        assertThat(ticket.isUsed()).isFalse();
+        assertThat(park.freeSpaces()).isEqualTo(1);
+        verifyNoInteractions(exitBarrier, terminal);
+    }
+
+    @Test
+    void paymentAfterGracePeriodPreservesPreviousPaymentIfDeclined() {
+        Ticket ticket = park.enter().orElseThrow();
+        clock.advance(Duration.ofMinutes(50));
+        when(terminal.charge(240)).thenReturn(true, false);
+        assertThat(park.pay(ticket)).isTrue();
+        ZonedDateTime firstPayment = ticket.paidAt();
+
+        clock.advance(Duration.ofMinutes(15).plusSeconds(1));
+        assertThat(park.pay(ticket)).isFalse();
+        assertThat(ticket.amountPaid()).isEqualTo(240);
+        assertThat(ticket.paidAt()).isEqualTo(firstPayment);
+        assertThat(park.amountDue(ticket)).isEqualTo(240);
+    }
+
+    @Test
+    void paidPassAllowsExitAtFifteenMinutes() {
+        park.enter().orElseThrow();
+        when(terminal.charge(2500)).thenReturn(true);
+        Ticket replacement = park.lostTicket().orElseThrow();
+        clock.advance(Duration.ofMinutes(15));
+
+        assertThat(park.exit(replacement)).isTrue();
+        assertThat(park.freeSpaces()).isEqualTo(2);
+        assertThat(replacement.isUsed()).isTrue();
+        verify(exitBarrier).open();
+    }
 }
