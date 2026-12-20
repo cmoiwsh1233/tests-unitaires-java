@@ -171,4 +171,14 @@ class CarParkTest {
         verify(terminal).charge(2500);
         assertThat(park.enter().orElseThrow().number()).isEqualTo(original.number() + 1);
     }
+
+    @Test
+    void ticketCanOnlyBeUsedOnce() {
+        Ticket ticket = park.enter().orElseThrow();
+        assertThat(park.exit(ticket)).isTrue();
+        assertThat(ticket.isUsed()).isTrue();
+        assertThat(park.exit(ticket)).isFalse();
+        verify(exitBarrier, times(1)).open();
+        assertThatThrownBy(() -> park.pay(ticket)).isInstanceOf(IllegalStateException.class);
+    }
 }
