@@ -135,7 +135,7 @@ public class Checkout {
         if (hasLoyaltyCard()) {
             loyaltyPoints += pointsEarned();
         }
-        if (!terminal.charge(subtotal())) {
+        if (!terminal.charge(total)) {
             return false;
         }
         int earned = pointsEarned();
