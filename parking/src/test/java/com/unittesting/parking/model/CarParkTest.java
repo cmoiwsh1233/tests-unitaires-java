@@ -1,0 +1,73 @@
+package com.unittesting.parking.model;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
+class CarParkTest {
+
+    private static final class TestClock extends Clock {
+        private Instant instant = Instant.parse("2026-12-01T09:00:00Z");
+        private final ZoneId zone;
+
+        TestClock(ZoneId zone) {
+            this.zone = zone;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return zone;
+        }
+
+        @Override
+        public Clock withZone(ZoneId newZone) {
+            return Clock.fixed(instant, newZone);
+        }
+
+        @Override
+        public Instant instant() {
+            return instant;
+        }
+
+        void advance(Duration duration) {
+            instant = instant.plus(duration);
+        }
+    }
+
+    private TestClock clock;
+    private Barrier entryBarrier;
+    private Barrier exitBarrier;
+    private TicketPrinter printer;
+    private PaymentTerminal terminal;
+    private CarPark park;
+
+    @BeforeEach
+    void setUp() {
+        clock = new TestClock(ZoneId.of("Europe/Paris"));
+        entryBarrier = mock(Barrier.class);
+        exitBarrier = mock(Barrier.class);
+        printer = mock(TicketPrinter.class);
+        terminal = mock(PaymentTerminal.class);
+        park = new CarPark(2, clock, new Tariff(), entryBarrier, exitBarrier, printer, terminal);
+    }
+
+    @Test
+    void fullCarParkRejectsCars() {
+        Ticket first = park.enter().orElseThrow();
+        Ticket second = park.enter().orElseThrow();
+        assertThat(park.enter()).isEmpty();
+        assertThat(park.freeSpaces()).isZero();
+        verify(printer).print(first);
+        verify(printer).print(second);
+        verifyNoMoreInteractions(printer);
+    }
+}
