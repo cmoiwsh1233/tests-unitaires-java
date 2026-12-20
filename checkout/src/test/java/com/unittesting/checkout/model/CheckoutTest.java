@@ -60,4 +60,15 @@ class CheckoutTest {
         assertThat(checkout.subtotal()).isEqualTo(565);
         verifyNoInteractions(scale);
     }
+
+    @Test
+    void cancelsOneUnitThenRemovesEmptyLine() {
+        checkout.scan("A");
+        checkout.scan("A");
+        checkout.cancel("A");
+        assertThat(checkout.lines()).extracting(Line::quantity).containsExactly(1);
+        assertThat(checkout.subtotal()).isEqualTo(200);
+        checkout.cancel("A");
+        assertThat(checkout.lines()).isEmpty();
+    }
 }
