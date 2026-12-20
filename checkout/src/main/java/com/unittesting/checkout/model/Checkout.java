@@ -131,14 +131,14 @@ public class Checkout {
             throw new IllegalStateException("Empty basket");
         }
         int total = total();
-        if (hasLoyaltyCard()) {
-            loyaltyPoints += pointsEarned();
-        }
         if (!terminal.charge(total)) {
             return false;
         }
         int earned = pointsEarned();
         printer.print(new Receipt(List.copyOf(lines), discounts(), total, earned));
+        if (hasLoyaltyCard()) {
+            loyaltyPoints += earned;
+        }
         paid = true;
         return true;
     }
