@@ -49,6 +49,12 @@ class PromotionTest {
     }
 
     @Test
+    void thresholdLabelShowsSavingsWithAMinusSign() {
+        var discount = new ThresholdDiscount(5000, 500).apply(List.of(), 5000);
+        assertThat(discount).contains(new Discount("-5,00 € dès 50,00 €", 500));
+    }
+
+    @Test
     void unitPromotionsIgnoreOtherCodesAndWeightedProducts() {
         var lines = List.of(new Line(MILK, 6, 0),
                 new Line(new Product("F", "Fraises", 199, true), 1, 1500));
