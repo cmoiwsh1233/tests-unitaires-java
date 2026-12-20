@@ -181,4 +181,16 @@ class CarParkTest {
         verify(exitBarrier, times(1)).open();
         assertThatThrownBy(() -> park.pay(ticket)).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void exitFreesOneSpace() {
+        Ticket first = park.enter().orElseThrow();
+        Ticket second = park.enter().orElseThrow();
+        assertThat(park.freeSpaces()).isZero();
+
+        assertThat(park.exit(first)).isTrue();
+        assertThat(park.freeSpaces()).isEqualTo(1);
+        assertThat(park.enter().orElseThrow().number()).isGreaterThan(second.number());
+        assertThat(park.freeSpaces()).isZero();
+    }
 }
