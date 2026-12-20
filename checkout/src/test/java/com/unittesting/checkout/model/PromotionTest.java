@@ -11,6 +11,13 @@ class PromotionTest {
 
     private static final Product MILK = new Product("A", "Lait", 200, false);
 
+    @Test
+    void singleUnitDoesNotCreateZeroValueDiscounts() {
+        var lines = List.of(new Line(MILK, 1, 0));
+        assertThat(new ThreeForTwo("A").apply(lines, 200)).isEmpty();
+        assertThat(new SecondHalfPrice("A").apply(lines, 200)).isEmpty();
+    }
+
     @ParameterizedTest
     @CsvSource({"1, 0", "2, 0", "3, 200", "4, 200", "5, 200", "6, 400", "9, 600"})
     void threeForTwo(int quantity, int expected) {
