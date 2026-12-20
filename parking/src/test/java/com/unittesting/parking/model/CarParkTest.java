@@ -149,4 +149,16 @@ class CarParkTest {
         assertThat(park.amountDue(ticket)).isEqualTo(240);
         verify(terminal).charge(240);
     }
+
+    @Test
+    void lostTicketCostsTwentyFiveEuros() {
+        park.enter().orElseThrow();
+        when(terminal.charge(2500)).thenReturn(true);
+        Ticket replacement = park.lostTicket().orElseThrow();
+
+        verify(terminal).charge(2500);
+        assertThat(replacement.isPaid()).isTrue();
+        assertThat(replacement.amountPaid()).isEqualTo(2500);
+        assertThat(replacement.paidAt()).isEqualTo(park.now());
+    }
 }
