@@ -161,4 +161,14 @@ class CarParkTest {
         assertThat(replacement.amountPaid()).isEqualTo(2500);
         assertThat(replacement.paidAt()).isEqualTo(park.now());
     }
+
+    @Test
+    void declinedLostTicketReturnsEmpty() {
+        Ticket original = park.enter().orElseThrow();
+        when(terminal.charge(2500)).thenReturn(false);
+
+        assertThat(park.lostTicket()).isEmpty();
+        verify(terminal).charge(2500);
+        assertThat(park.enter().orElseThrow().number()).isEqualTo(original.number() + 1);
+    }
 }
