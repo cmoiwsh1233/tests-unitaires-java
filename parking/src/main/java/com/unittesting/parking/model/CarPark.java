@@ -39,13 +39,13 @@ public class CarPark {
 
     /** A car arrives. If there is a free space: prints a ticket and opens the barrier. Otherwise nothing. */
     public Optional<Ticket> enter() {
-        entryBarrier.open();
         if (occupied >= capacity) {
             return Optional.empty();
         }
         Ticket ticket = new Ticket(occupied + 1, now());
         occupied++;
         printer.print(ticket);
+        entryBarrier.open();
         return Optional.of(ticket);
     }
 
