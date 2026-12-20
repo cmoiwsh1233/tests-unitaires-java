@@ -75,6 +75,8 @@ public class Checkout {
                 } else {
                     line.removeOne();
                 }
+                int remaining = subtotal();
+                coupons.removeIf(c -> lines.isEmpty() || remaining < c.minimumPurchase());
                 return;
             }
         }
