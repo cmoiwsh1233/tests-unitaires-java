@@ -1,5 +1,31 @@
 # Caisse automatique
 
+En essayant la caisse, j’ai remarqué que si je scannais un yaourt, du lait, puis un autre yaourt, les deux yaourts apparaissaient sur deux lignes différentes. En regardant le code, j’ai vu que la caisse comparait le nouvel article uniquement avec la dernière ligne. Maintenant, elle cherche son code dans tout le panier.
+
+J’ai aussi corrigé l’annulation. Avant, si j’avais trois exemplaires du même article et que j’en retirais un, toute la ligne disparaissait. Maintenant, la quantité passe de trois à deux.
+
+## Ce que j’ai testé
+
+- Dans `CheckoutTest`, j’ai testé le scan, la balance, les annulations, les coupons, les points et le paiement. Avec Mockito, je peux par exemple vérifier que l’imprimante ne reçoit rien quand la carte est refusée.
+- Dans `PromotionTest`, j’ai testé plusieurs quantités pour la même offre. Pour le « 3 pour 2 », cinq articles donnent droit à un article gratuit et six à deux.
+- Dans `MoneyTest` et `LineTest`, j’ai vérifié l’affichage des prix et les arrondis pour les produits vendus au kilo.
+- Dans `ProductTest` et `InMemoryCatalogueTest`, j’ai vérifié les informations des articles et la recherche par code.
+
+Pour les coupons, j’ai fixé la date dans les tests. Ça m’a permis de vérifier qu’un coupon valable jusqu’au 20 décembre fonctionne encore le 20, même si je relance le test un autre jour.
+
+En plus des 24 bugs du sujet, j’ai repris deux problèmes que j’avais repérés en utilisant la caisse. Après une annulation, les coupons dont le minimum d’achat n’est plus atteint sont retirés. Et si le ticket est trop long, on peut le faire défiler sans perdre le bouton « Client suivant ».
+
+## Lancement
+
+Depuis `checkout`, je lance les 66 tests unitaires avec `mvn test` et l’application avec `mvn javafx:run`.
+
+Pour tester le ticket long, je lance `mvn test "-Dtest=LongReceiptIT"`. Ce test utilise JavaFX et nécessite un environnement graphique. Il simule 80 pesées, vérifie que le bouton reste dans la fenêtre et passe au client suivant.
+
+<details>
+<summary>Consigne d’origine du cours</summary>
+
+# Caisse automatique
+
 La caisse libre-service d'un supermarché : on scanne ses articles, on pèse les fruits, les promotions s'appliquent, on utilise sa carte fidélité et ses coupons, puis on paie par carte.
 
 ![Aperçu](screenshot.png)
@@ -96,3 +122,5 @@ Tous les montants sont des `int` en **centimes**. Les classes `Line` et certaine
 - **Tests paramétrés** : les promotions, l'arrondi au poids et les points se prêtent bien à `@CsvSource`.
 - **Mocks** : `Scale`, `PaymentTerminal` et `ReceiptPrinter` sont du matériel. Remplacez-les par des mocks Mockito (`when(...).thenReturn(...)`, `verify`, `verifyNoInteractions`, `ArgumentCaptor`). Pour la date, utilisez `Clock.fixed(...)`.
 - **Mutation** : quand vos tests passent, lancez PIT. Un mutant survivant est souvent une borne non testée.
+
+</details>

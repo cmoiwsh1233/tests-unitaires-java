@@ -1,5 +1,28 @@
 # Parking
 
+Pour le parking, j’ai surtout fait attention aux horaires. Par exemple, si une voiture entre à 10 h et ressort à 10 h 15 pile, elle ne doit rien payer. Une seconde plus tard, la première heure est due.
+
+Pour tester ça sans attendre 15 minutes à chaque fois, j’ai créé une petite horloge dans `CarParkTest`. Je peux choisir l’heure d’entrée et faire avancer le temps de quelques minutes ou même d’une seule seconde.
+
+## Ce que j’ai testé
+
+- Dans `MoneyTest`, j’ai vérifié que les centimes s’affichent toujours avec deux chiffres. Avant, 5 centimes s’affichaient « 0,5 € » au lieu de « 0,05 € ».
+- Dans `TariffTest`, j’ai testé les heures entamées, les tarifs de jour et de nuit, le plafond de 18 € par période de 24 heures et les changements d’heure.
+- Dans `CarParkTest`, j’ai testé les entrées, les paiements, les tickets perdus et les sorties. J’ai utilisé Mockito pour vérifier les actions des barrières, de l’imprimante et du terminal de paiement.
+
+Un exemple de calcul que j’ai vérifié, c’est le stationnement de 19 h 30 à 21 h 30. La première heure commence avant 20 h, donc elle coûte 2,40 €. La deuxième commence à 20 h 30 et coûte 1 €. Le total est de 3,40 €.
+
+J’ai aussi vérifié ce qui se passe quand le parking est complet. Même si la voiture ne reçoit aucun ticket, il faut vérifier que la barrière reste fermée. Dans le code de départ, elle s’ouvrait avant la vérification du nombre de places.
+
+## Lancement
+
+Depuis `parking`, je lance les 37 tests avec `mvn test` et l’application avec `mvn javafx:run`. Pour vérifier uniquement les tarifs, j’utilise `mvn test "-Dtest=TariffTest"`.
+
+<details>
+<summary>Consigne d’origine du cours</summary>
+
+# Parking
+
 Un parking à barrières : un ticket à l'entrée, un tarif selon la durée, une caisse automatique, et une barrière de sortie qui ne s'ouvre que si tout est payé.
 
 ![Aperçu](screenshot.png)
@@ -83,3 +106,5 @@ Tous les montants sont des `int` en **centimes**. Les dates sont des `ZonedDateT
 - **Mocks** : barrières, imprimante et terminal sont du matériel. Vérifiez avec Mockito ce que le parking leur demande (`verify`, `times`, `never`, `verifyNoInteractions`).
 - **Horloge** : `CarPark` lit l'heure dans une `Clock`. Écrivez une petite horloge de test que vous pouvez avancer (une classe qui hérite de `Clock`), en fuseau `Europe/Paris` pour tester le changement d'heure.
 - **Mutation** : quand vos tests passent, lancez PIT.
+
+</details>

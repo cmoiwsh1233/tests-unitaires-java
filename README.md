@@ -1,3 +1,28 @@
+# Tests unitaires
+
+J’ai travaillé sur les deux applications du sujet, la [caisse automatique](checkout/README.md) et le [parking](parking/README.md).
+
+Pour chaque bug, j’ai d’abord écrit un test qui reproduit le problème. Une fois que j’ai vu le test échouer, j’ai corrigé le code et relancé les tests. Dans l’historique Git, les commits `BUG:` correspondent aux tests et les commits `FIX:` aux corrections.
+
+Par exemple, sur la caisse, j’avais remarqué qu’un paiement refusé ajoutait quand même des points de fidélité. Pour le vérifier, j’ai utilisé Mockito pour faire refuser la carte, puis l’accepter au deuxième essai. Comme ça, je pouvais vérifier le nombre de points après chaque tentative.
+
+## Comment lancer les projets
+
+J’ai utilisé Java 21 et Maven. Il faut ouvrir un terminal dans `checkout` ou `parking` selon le projet.
+
+- `mvn test` lance les tests unitaires.
+- `mvn javafx:run` ouvre l’application.
+- `mvn test-compile org.pitest:pitest-maven:mutationCoverage` lance les tests de mutation avec PIT.
+
+Le rapport de couverture se trouve dans `target/site/jacoco/index.html` et celui de PIT dans `target/pit-reports/index.html`.
+
+## Résultats
+
+Les 66 tests unitaires de la caisse et les 37 du parking passent. J’ai aussi ajouté un test à part pour vérifier que le bouton « Client suivant » reste accessible quand le ticket est très long.
+
+<details>
+<summary>Consigne d’origine du cours</summary>
+
 # Tests unitaires : deux projets à tester
 
 Deux applications JavaFX qui fonctionnent… à peu près. Elles n'ont **aucun test**, et chacune cache des bugs. Votre mission, sur **les deux projets** : écrire les tests qui prouvent chaque bug, puis le corriger.
@@ -62,3 +87,4 @@ Vous rendez **votre propre dépôt GitHub**, pas ce dépôt-ci.
 
 Votre historique est lu en même temps que votre code : gardez les commits `BUG: …` puis `FIX: …` de la méthode ci-dessus, un couple par bug, sans les fusionner.
 
+</details>
