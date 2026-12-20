@@ -166,4 +166,17 @@ class CheckoutTest {
         checkout.scan("B");
         assertThat(checkout.subtotal()).isEqualTo(365);
     }
+
+    @Test
+    void creditsOnlySuccessfulRetry() {
+        checkout.scanLoyaltyCard(30);
+        checkout.scan("A");
+        when(terminal.charge(200)).thenReturn(false, true);
+        assertThat(checkout.pay()).isFalse();
+        assertThat(checkout.loyaltyPoints()).isEqualTo(30);
+        assertThat(checkout.pay()).isTrue();
+        assertThat(checkout.loyaltyPoints()).isEqualTo(32);
+        verify(terminal, times(2)).charge(200);
+        verify(printer).print(any(Receipt.class));
+    }
 }
