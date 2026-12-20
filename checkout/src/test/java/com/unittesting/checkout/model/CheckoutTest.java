@@ -1,7 +1,6 @@
 package com.unittesting.checkout.model;
 
 import static org.assertj.core.api.Assertions.*;
-
 import static org.mockito.Mockito.*;
 
 import java.time.Clock;
@@ -10,10 +9,10 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class CheckoutTest {
 
@@ -222,5 +221,36 @@ class CheckoutTest {
         checkout.cancel("A");
         assertThat(checkout.coupons()).isEmpty();
         assertThat(checkout.discounts()).isEmpty();
+    }
+
+    @Test
+    void unknownBarcodeDoesNotChangeBasket() {
+        assertThatIllegalArgumentException().isThrownBy(() -> checkout.scan("unknown"));
+        assertThat(checkout.lines()).isEmpty();
+        verifyNoInteractions(scale, terminal, printer);
+    }
+
+    @Test
+    void acceptsOneGramAboveTray() {
+        when(scale.grams()).thenReturn(21);
+        checkout.scan("F");
+        assertThat(checkout.lines()).extracting(Line::grams).containsExactly(1);
+    }
+
+    @Test
+    void canCancelAnEarlierProductWithoutRemovingTheLast() {
+        checkout.scan("A");
+        checkout.scan("B");
+        checkout.cancel("A");
+        assertThat(checkout.lines()).extracting(l -> l.product().code()).containsExactly("B");
+    }
+
+    @Test
+    void zeroBalanceIsStillALoyaltyCard() {
+        checkout.scanLoyaltyCard(0);
+        checkout.scan("A");
+        when(terminal.charge(200)).thenReturn(true);
+        assertThat(checkout.pay()).isTrue();
+        assertThat(checkout.loyaltyPoints()).isEqualTo(2);
     }
 }

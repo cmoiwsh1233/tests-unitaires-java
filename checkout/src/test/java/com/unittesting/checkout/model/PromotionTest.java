@@ -40,4 +40,12 @@ class PromotionTest {
         var discount = new ThresholdDiscount(5000, 500).apply(List.of(), subtotal);
         assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
     }
+
+    @Test
+    void unitPromotionsIgnoreOtherCodesAndWeightedProducts() {
+        var lines = List.of(new Line(MILK, 6, 0),
+                new Line(new Product("F", "Fraises", 199, true), 1, 1500));
+        assertThat(new ThreeForTwo("F").apply(lines, 1499)).isEmpty();
+        assertThat(new SecondHalfPrice("F").apply(lines, 1499)).isEmpty();
+    }
 }
