@@ -23,7 +23,7 @@ public class Tariff {
     public static final int LOST_TICKET = 2500;
 
     public int price(ZonedDateTime entry, ZonedDateTime exit) {
-        Duration stay = Duration.between(entry.toLocalDateTime(), exit.toLocalDateTime());
+        Duration stay = Duration.between(entry, exit);
         if (stay.compareTo(FREE) <= 0) {
             return 0;
         }
