@@ -11,4 +11,10 @@ class MoneyTest {
     void formatsEurosAndCents() {
         assertThat(Money.format(960)).isEqualTo("9,60 €");
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"5, '0,05 €'", "100, '1,00 €'", "960, '9,60 €'", "0, '0,00 €'"})
+    void formatsTwoCentDigits(int cents, String expected) {
+        assertThat(Money.format(cents)).isEqualTo(expected);
+    }
 }
