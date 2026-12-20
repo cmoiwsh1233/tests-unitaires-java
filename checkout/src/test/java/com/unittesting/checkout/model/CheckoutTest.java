@@ -94,4 +94,12 @@ class CheckoutTest {
         checkout.scan("A");
         assertThat(checkout.applyCoupon(new Coupon("BON", 10, minimum, TODAY))).isEqualTo(accepted);
     }
+
+    @Test
+    void rejectsDuplicateCodeEvenWithDifferentAmount() {
+        checkout.scan("A");
+        assertThat(checkout.applyCoupon(new Coupon("BON", 10, 0, TODAY))).isTrue();
+        assertThat(checkout.applyCoupon(new Coupon("BON", 30, 0, TODAY))).isFalse();
+        assertThat(checkout.total()).isEqualTo(190);
+    }
 }
