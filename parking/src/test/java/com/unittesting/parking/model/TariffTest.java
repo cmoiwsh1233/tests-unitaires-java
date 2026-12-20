@@ -32,4 +32,10 @@ class TariffTest {
         var entry = time("10:00");
         assertThat(tariff.price(entry, entry.plusHours(1).plusNanos(1))).isEqualTo(480);
     }
+
+    @Test
+    void nightStartsAtTwentyHours() {
+        assertThat(tariff.rateAt(time("19:59"))).isEqualTo(240);
+        assertThat(tariff.rateAt(time("20:00"))).isEqualTo(100);
+    }
 }
