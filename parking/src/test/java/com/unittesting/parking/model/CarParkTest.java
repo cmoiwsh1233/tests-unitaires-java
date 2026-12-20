@@ -125,4 +125,14 @@ class CarParkTest {
         clock.advance(Duration.ofMinutes(16));
         assertThat(park.amountDue(ticket)).isZero();
     }
+
+    @Test
+    void freeParkingDoesNotContactTerminal() {
+        Ticket ticket = park.enter().orElseThrow();
+        assertThat(park.pay(ticket)).isTrue();
+        assertThat(ticket.isPaid()).isTrue();
+        assertThat(ticket.amountPaid()).isZero();
+        assertThat(ticket.paidAt()).isEqualTo(park.now());
+        verifyNoInteractions(terminal);
+    }
 }
