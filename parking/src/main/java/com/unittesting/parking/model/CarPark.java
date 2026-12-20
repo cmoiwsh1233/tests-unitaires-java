@@ -69,7 +69,7 @@ public class CarPark {
             throw new IllegalStateException("Ticket already used");
         }
         int amount = amountDue(ticket);
-        boolean accepted = terminal.charge(amount) || amount == 0;
+        boolean accepted = amount == 0 || terminal.charge(amount);
         ticket.recordPayment(amount, now());
         return accepted;
     }
