@@ -70,4 +70,14 @@ class CarParkTest {
         verify(printer).print(second);
         verifyNoMoreInteractions(printer);
     }
+
+    @Test
+    void barrierStaysClosedIfFull() {
+        park.enter().orElseThrow();
+        park.enter().orElseThrow();
+        clearInvocations(entryBarrier, printer);
+
+        assertThat(park.enter()).isEmpty();
+        verifyNoInteractions(entryBarrier, printer);
+    }
 }
