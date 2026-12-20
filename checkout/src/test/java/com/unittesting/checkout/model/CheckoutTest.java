@@ -114,4 +114,11 @@ class CheckoutTest {
         assertThat(till.discounts()).extracting(Discount::amount).containsExactly(200, 50, 10);
         assertThat(till.total()).isEqualTo(340);
     }
+
+    @Test
+    void capsDiscountedTotalAtZero() {
+        checkout.scan("A");
+        checkout.applyCoupon(new Coupon("BON", 500, 0, TODAY));
+        assertThat(checkout.total()).isZero();
+    }
 }
