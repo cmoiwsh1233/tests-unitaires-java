@@ -35,6 +35,10 @@ public class Tariff {
         int block = 0;
         for (int k = 0; k < hours; k++) {
             block += rateAt(entry.plusHours(k));
+            if ((k + 1) % 24 == 0) {
+                total += Math.min(block, DAILY_CAP);
+                block = 0;
+            }
         }
         return total + Math.min(block, DAILY_CAP);
     }
