@@ -57,4 +57,14 @@ class TariffTest {
         var entry = time("10:00");
         assertThat(tariff.price(entry, entry.plusHours(hours).plusMinutes(minutes))).isEqualTo(expected);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "2026-03-29T01:30:00+01:00[Europe/Paris],2026-03-29T03:30:00+02:00[Europe/Paris],100",
+        "2026-10-25T01:30:00+02:00[Europe/Paris],2026-10-25T03:30:00+01:00[Europe/Paris],300"
+    })
+    void usesActualTimeAcrossDaylightSaving(String arrival, String departure, int expected) {
+        assertThat(tariff.price(ZonedDateTime.parse(arrival), ZonedDateTime.parse(departure)))
+                .isEqualTo(expected);
+    }
 }
