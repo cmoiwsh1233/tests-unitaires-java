@@ -41,4 +41,12 @@ class CheckoutTest {
         checkout.cancel("F");
         assertThat(checkout.lines()).extracting(Line::grams).containsExactly(1000);
     }
+
+    @ParameterizedTest
+    @CsvSource({"0", "19", "20"})
+    void rejectsNonPositiveNetWeight(int gross) {
+        when(scale.grams()).thenReturn(gross);
+        assertThatIllegalStateException().isThrownBy(() -> checkout.scan("F"));
+        assertThat(checkout.lines()).isEmpty();
+    }
 }
