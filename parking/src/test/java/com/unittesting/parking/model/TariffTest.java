@@ -44,4 +44,10 @@ class TariffTest {
         assertThat(tariff.rateAt(time("07:59"))).isEqualTo(100);
         assertThat(tariff.rateAt(time("08:00"))).isEqualTo(240);
     }
+
+    @Test
+    void rateUsesStartOfEachHour() {
+        assertThat(tariff.price(time("19:30"), time("21:30"))).isEqualTo(340);
+        assertThat(tariff.price(time("07:30"), time("09:30"))).isEqualTo(340);
+    }
 }
