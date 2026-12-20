@@ -45,7 +45,7 @@ public class Checkout {
                 .orElseThrow(() -> new IllegalArgumentException("Unknown product: " + code));
         if (product.byWeight()) {
             int net = scale.grams() - TRAY_GRAMS;
-            if (net < 0) {
+            if (net <= 0) {
                 throw new IllegalStateException("Nothing on the scale");
             }
             lines.add(new Line(product, 1, net));
