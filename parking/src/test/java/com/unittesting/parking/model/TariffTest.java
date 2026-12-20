@@ -19,4 +19,17 @@ class TariffTest {
         assertThat(tariff.price(time("10:00"), time("10:15"))).isZero();
         assertThat(tariff.price(time("10:00"), time("10:15").plusSeconds(1))).isEqualTo(240);
     }
+
+    @ParameterizedTest
+    @CsvSource({"3600,240", "3601,480", "7200,480", "7201,720"})
+    void chargesEveryStartedHour(long seconds, int expected) {
+        var entry = time("10:00");
+        assertThat(tariff.price(entry, entry.plusSeconds(seconds))).isEqualTo(expected);
+    }
+
+    @Test
+    void aFractionOfASecondStartsAnotherHour() {
+        var entry = time("10:00");
+        assertThat(tariff.price(entry, entry.plusHours(1).plusNanos(1))).isEqualTo(480);
+    }
 }
