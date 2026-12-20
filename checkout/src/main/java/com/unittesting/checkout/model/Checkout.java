@@ -51,9 +51,11 @@ public class Checkout {
             lines.add(new Line(product, 1, net));
             return;
         }
-        if (!lines.isEmpty() && lines.get(lines.size() - 1).product().equals(product)) {
-            lines.get(lines.size() - 1).addOne();
-            return;
+        for (Line line : lines) {
+            if (line.product().code().equals(code)) {
+                line.addOne();
+                return;
+            }
         }
         lines.add(new Line(product, 1, 0));
     }
