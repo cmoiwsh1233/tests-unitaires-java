@@ -1,0 +1,21 @@
+package com.unittesting.checkout.model;
+
+import static org.assertj.core.api.Assertions.*;
+
+import java.util.List;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
+
+class PromotionTest {
+
+    private static final Product MILK = new Product("A", "Lait", 200, false);
+
+    @ParameterizedTest
+    @CsvSource({"1, 0", "2, 0", "3, 200", "4, 200", "5, 200", "6, 400", "9, 600"})
+    void threeForTwo(int quantity, int expected) {
+        Line line = new Line(MILK, quantity, 0);
+        var discount = new ThreeForTwo("A").apply(List.of(line), line.amount());
+        assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
+    }
+}
