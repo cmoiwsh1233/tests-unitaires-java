@@ -85,7 +85,7 @@ public class Checkout {
         requireOpen();
         LocalDate today = LocalDate.now(clock);
         boolean expired = today.isAfter(coupon.expiry());
-        boolean alreadyUsed = coupons.stream().anyMatch(c -> c == coupon);
+        boolean alreadyUsed = coupons.stream().anyMatch(c -> c.code().equals(coupon.code()));
         if (expired || alreadyUsed || subtotal() < coupon.minimumPurchase()) {
             return false;
         }
