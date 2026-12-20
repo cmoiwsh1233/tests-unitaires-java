@@ -138,4 +138,11 @@ class CheckoutTest {
         checkout.applyCoupon(new Coupon("OFFERT", 100, 0, TODAY));
         assertThat(checkout.pointsEarned()).isZero();
     }
+
+    @Test
+    void cannotPayForEmptyBasket() {
+        assertThatIllegalStateException().isThrownBy(checkout::pay);
+        verifyNoInteractions(terminal, printer);
+        assertThat(checkout.isPaid()).isFalse();
+    }
 }
