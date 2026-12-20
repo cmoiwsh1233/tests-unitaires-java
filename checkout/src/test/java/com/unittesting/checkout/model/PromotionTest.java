@@ -18,4 +18,12 @@ class PromotionTest {
         var discount = new ThreeForTwo("A").apply(List.of(line), line.amount());
         assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
     }
+
+    @ParameterizedTest
+    @CsvSource({"1, 0", "2, 100", "3, 100", "4, 200"})
+    void halfPricePairs(int quantity, int expected) {
+        Line line = new Line(MILK, quantity, 0);
+        var discount = new SecondHalfPrice("A").apply(List.of(line), line.amount());
+        assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
+    }
 }
