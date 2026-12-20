@@ -87,4 +87,11 @@ class CheckoutTest {
         assertThat(checkout.applyCoupon(coupon)).isEqualTo(valid);
         assertThat(checkout.coupons()).hasSize(valid ? 1 : 0);
     }
+
+    @ParameterizedTest
+    @CsvSource({"199, true", "200, true", "201, false"})
+    void checksPurchaseMinimum(int minimum, boolean accepted) {
+        checkout.scan("A");
+        assertThat(checkout.applyCoupon(new Coupon("BON", 10, minimum, TODAY))).isEqualTo(accepted);
+    }
 }
