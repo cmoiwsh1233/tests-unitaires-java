@@ -103,4 +103,26 @@ class CarParkTest {
         clock.advance(Duration.ofMinutes(15));
         assertThat(park.amountDue(ticket)).isZero();
     }
+
+    @Test
+    void onlyUnpaidDifferenceRemainsDue() {
+        Ticket ticket = park.enter().orElseThrow();
+        clock.advance(Duration.ofMinutes(50));
+        when(terminal.charge(240)).thenReturn(true);
+        assertThat(park.pay(ticket)).isTrue();
+
+        clock.advance(Duration.ofMinutes(15).plusSeconds(1));
+        assertThat(park.amountDue(ticket)).isEqualTo(240);
+        assertThat(park.pay(ticket)).isTrue();
+        assertThat(ticket.amountPaid()).isEqualTo(480);
+        verify(terminal, times(2)).charge(240);
+    }
+
+    @Test
+    void amountDueNeverNegative() {
+        Ticket ticket = park.enter().orElseThrow();
+        ticket.recordPayment(2500, park.now());
+        clock.advance(Duration.ofMinutes(16));
+        assertThat(park.amountDue(ticket)).isZero();
+    }
 }
