@@ -91,6 +91,8 @@ class CarParkTest {
         assertThat(first.number()).isEqualTo(1);
         assertThat(second.number()).isEqualTo(2);
         assertThat(replacement.number()).isEqualTo(3);
+        assertThat(park.exit(replacement)).isTrue();
+        assertThat(park.enter().orElseThrow().number()).isEqualTo(4);
     }
 
     @Test
