@@ -145,4 +145,14 @@ class CheckoutTest {
         verifyNoInteractions(terminal, printer);
         assertThat(checkout.isPaid()).isFalse();
     }
+
+    @Test
+    void chargesOnlyDiscountedTotal() {
+        checkout.scan("A");
+        checkout.applyCoupon(new Coupon("BON", 50, 0, TODAY));
+        when(terminal.charge(150)).thenReturn(true);
+        assertThat(checkout.pay()).isTrue();
+        verify(terminal).charge(150);
+        verifyNoMoreInteractions(terminal);
+    }
 }
