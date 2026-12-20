@@ -88,7 +88,7 @@ public class CarPark {
 
     /** At the exit: opens if nothing is due, then frees the space. A ticket works only once. */
     public boolean exit(Ticket ticket) {
-        if (amountDue(ticket) > 0) {
+        if (ticket.isUsed() || amountDue(ticket) > 0) {
             return false;
         }
         ticket.markUsed();
