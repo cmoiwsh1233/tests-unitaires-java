@@ -102,4 +102,16 @@ class CheckoutTest {
         assertThat(checkout.applyCoupon(new Coupon("BON", 30, 0, TODAY))).isFalse();
         assertThat(checkout.total()).isEqualTo(190);
     }
+
+    @Test
+    void appliesPromotionsBeforeCouponsWithoutLoweringThresholdBase() {
+        var till = new Checkout(catalogue, List.of(new ThreeForTwo("A"),
+                new ThresholdDiscount(600, 50)), scale, terminal, printer, clock);
+        till.scan("A");
+        till.scan("A");
+        till.scan("A");
+        till.applyCoupon(new Coupon("BON", 10, 600, TODAY));
+        assertThat(till.discounts()).extracting(Discount::amount).containsExactly(200, 50, 10);
+        assertThat(till.total()).isEqualTo(340);
+    }
 }
