@@ -26,4 +26,11 @@ class PromotionTest {
         var discount = new SecondHalfPrice("A").apply(List.of(line), line.amount());
         assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
     }
+
+    @Test
+    void roundsEachHalfUp() {
+        Line line = new Line(new Product("A", "Lait", 245, false), 4, 0);
+        assertThat(new SecondHalfPrice("A").apply(List.of(line), line.amount()))
+                .get().extracting(Discount::amount).isEqualTo(246);
+    }
 }
