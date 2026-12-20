@@ -131,7 +131,6 @@ public class Checkout {
             throw new IllegalStateException("Empty basket");
         }
         int total = total();
-        printer.print(new Receipt(List.copyOf(lines), discounts(), total, pointsEarned()));
         if (hasLoyaltyCard()) {
             loyaltyPoints += pointsEarned();
         }
@@ -139,6 +138,7 @@ public class Checkout {
             return false;
         }
         int earned = pointsEarned();
+        printer.print(new Receipt(List.copyOf(lines), discounts(), total, earned));
         paid = true;
         return true;
     }
