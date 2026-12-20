@@ -92,4 +92,15 @@ class CarParkTest {
         assertThat(second.number()).isEqualTo(2);
         assertThat(replacement.number()).isEqualTo(3);
     }
+
+    @Test
+    void gracePeriodIncludesLastSecond() {
+        Ticket ticket = park.enter().orElseThrow();
+        clock.advance(Duration.ofMinutes(50));
+        when(terminal.charge(240)).thenReturn(true);
+        assertThat(park.pay(ticket)).isTrue();
+
+        clock.advance(Duration.ofMinutes(15));
+        assertThat(park.amountDue(ticket)).isZero();
+    }
 }
