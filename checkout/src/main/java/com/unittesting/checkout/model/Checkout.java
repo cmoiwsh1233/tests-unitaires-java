@@ -127,6 +127,9 @@ public class Checkout {
      */
     public boolean pay() {
         requireOpen();
+        if (lines.isEmpty()) {
+            throw new IllegalStateException("Empty basket");
+        }
         int total = total();
         printer.print(new Receipt(List.copyOf(lines), discounts(), total, pointsEarned()));
         if (hasLoyaltyCard()) {
