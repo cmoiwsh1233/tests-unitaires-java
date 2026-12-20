@@ -70,7 +70,9 @@ public class CarPark {
         }
         int amount = amountDue(ticket);
         boolean accepted = amount == 0 || terminal.charge(amount);
-        ticket.recordPayment(amount, now());
+        if (accepted) {
+            ticket.recordPayment(amount, now());
+        }
         return accepted;
     }
 
