@@ -41,6 +41,7 @@ public class Checkout {
      * A weighed product reads the scale (minus the tray) and always makes a new line.
      */
     public void scan(String code) {
+        requireOpen();
         Product product = catalogue.find(code)
                 .orElseThrow(() -> new IllegalArgumentException("Unknown product: " + code));
         if (product.byWeight()) {
