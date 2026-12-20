@@ -1,0 +1,44 @@
+package com.unittesting.checkout.model;
+
+import static org.assertj.core.api.Assertions.*;
+
+import static org.mockito.Mockito.*;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.api.Test;
+
+class CheckoutTest {
+
+    private static final LocalDate TODAY = LocalDate.of(2026, 12, 20);
+    private final Catalogue catalogue = mock(Catalogue.class);
+    private final Scale scale = mock(Scale.class);
+    private final PaymentTerminal terminal = mock(PaymentTerminal.class);
+    private final ReceiptPrinter printer = mock(ReceiptPrinter.class);
+    private final Clock clock = Clock.fixed(TODAY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC);
+    private final Checkout checkout = new Checkout(catalogue, List.of(), scale, terminal, printer, clock);
+
+    @BeforeEach
+    void setUp() {
+        when(catalogue.find("A")).thenReturn(Optional.of(new Product("A", "Lait", 200, false)));
+        when(catalogue.find("B")).thenReturn(Optional.of(new Product("B", "Pain", 165, false)));
+        when(catalogue.find("F")).thenReturn(Optional.of(new Product("F", "Fraises", 199, true)));
+    }
+
+    @Test
+    void weighsEachBatchSeparatelyWithoutTray() {
+        when(scale.grams()).thenReturn(1020, 520);
+        checkout.scan("F");
+        checkout.scan("F");
+        assertThat(checkout.lines()).extracting(Line::grams).containsExactly(1000, 500);
+        checkout.cancel("F");
+        assertThat(checkout.lines()).extracting(Line::grams).containsExactly(1000);
+    }
+}
