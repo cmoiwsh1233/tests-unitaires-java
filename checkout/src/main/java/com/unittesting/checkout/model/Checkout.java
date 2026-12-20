@@ -113,7 +113,7 @@ public class Checkout {
     /** Subtotal minus all discounts, never below 0. */
     public int total() {
         int total = subtotal() - discounts().stream().mapToInt(Discount::amount).sum();
-        return total;
+        return Math.max(0, total);
     }
 
     /** One point per started euro of the total (0,01 € to 1,00 € = 1 point). */
