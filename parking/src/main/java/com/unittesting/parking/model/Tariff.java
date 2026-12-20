@@ -27,8 +27,10 @@ public class Tariff {
         if (stay.compareTo(FREE) <= 0) {
             return 0;
         }
-        long seconds = stay.toSeconds();
-        int hours = (int) (seconds / 3600 + 1);
+        int hours = Math.toIntExact(stay.toHours());
+        if (stay.compareTo(Duration.ofHours(hours)) > 0) {
+            hours++;
+        }
         int total = 0;
         int block = 0;
         for (int k = 0; k < hours; k++) {
