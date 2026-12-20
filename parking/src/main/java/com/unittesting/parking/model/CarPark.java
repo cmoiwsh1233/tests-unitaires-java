@@ -57,7 +57,7 @@ public class CarPark {
         if (ticket.isPaid() && Duration.between(ticket.paidAt(), now()).compareTo(TIME_TO_LEAVE) <= 0) {
             return 0;
         }
-        return tariff.price(ticket.entry(), now());
+        return Math.max(0, tariff.price(ticket.entry(), now()) - ticket.amountPaid());
     }
 
     /**
