@@ -155,4 +155,15 @@ class CheckoutTest {
         verify(terminal).charge(150);
         verifyNoMoreInteractions(terminal);
     }
+
+    @Test
+    void declinedPaymentLeavesBasketOpenWithoutPrinting() {
+        checkout.scan("A");
+        when(terminal.charge(200)).thenReturn(false);
+        assertThat(checkout.pay()).isFalse();
+        verifyNoInteractions(printer);
+        assertThat(checkout.isPaid()).isFalse();
+        checkout.scan("B");
+        assertThat(checkout.subtotal()).isEqualTo(365);
+    }
 }
