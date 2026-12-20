@@ -121,4 +121,12 @@ class CheckoutTest {
         checkout.applyCoupon(new Coupon("BON", 500, 0, TODAY));
         assertThat(checkout.total()).isZero();
     }
+
+    @ParameterizedTest
+    @CsvSource({"1, 1", "99, 1", "100, 1", "101, 2", "365, 4"})
+    void roundsPointsUp(int price, int points) {
+        when(catalogue.find("X")).thenReturn(Optional.of(new Product("X", "Thé", price, false)));
+        checkout.scan("X");
+        assertThat(checkout.pointsEarned()).isEqualTo(points);
+    }
 }
