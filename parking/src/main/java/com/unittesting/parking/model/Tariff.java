@@ -42,7 +42,7 @@ public class Tariff {
     /** The hourly rate in force at this moment. */
     public int rateAt(ZonedDateTime moment) {
         int hour = moment.getHour();
-        boolean night = hour >= NIGHT_START || hour <= NIGHT_END;
+        boolean night = hour >= NIGHT_START || hour < NIGHT_END;
         return night ? NIGHT_RATE : DAY_RATE;
     }
 }
