@@ -54,7 +54,7 @@ public class CarPark {
      * otherwise the fare since the entry minus what was already paid.
      */
     public int amountDue(Ticket ticket) {
-        if (ticket.isPaid() && Duration.between(ticket.paidAt(), now()).compareTo(TIME_TO_LEAVE) < 0) {
+        if (ticket.isPaid() && Duration.between(ticket.paidAt(), now()).compareTo(TIME_TO_LEAVE) <= 0) {
             return 0;
         }
         return tariff.price(ticket.entry(), now());
