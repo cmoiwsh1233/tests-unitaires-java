@@ -71,4 +71,11 @@ class CheckoutTest {
         checkout.cancel("A");
         assertThat(checkout.lines()).isEmpty();
     }
+
+    @Test
+    void cannotCancelMissingItem() {
+        checkout.scan("A");
+        assertThatIllegalArgumentException().isThrownBy(() -> checkout.cancel("B"));
+        assertThat(checkout.subtotal()).isEqualTo(200);
+    }
 }
