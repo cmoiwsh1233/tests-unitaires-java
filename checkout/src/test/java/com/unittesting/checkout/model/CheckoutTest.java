@@ -179,4 +179,30 @@ class CheckoutTest {
         verify(terminal, times(2)).charge(200);
         verify(printer).print(any(Receipt.class));
     }
+
+    @Test
+    void successfulPaymentPrintsReceiptAndClosesBasket() {
+        checkout.scan("A");
+        checkout.scan("B");
+        checkout.scan("A");
+        Coupon coupon = new Coupon("BON", 100, 0, TODAY);
+        checkout.applyCoupon(coupon);
+        when(terminal.charge(465)).thenReturn(true);
+        assertThat(checkout.pay()).isTrue();
+        assertThat(checkout.isPaid()).isTrue();
+        assertThat(checkout.hasLoyaltyCard()).isFalse();
+        var ticket = ArgumentCaptor.forClass(Receipt.class);
+        verify(printer).print(ticket.capture());
+        Receipt receipt = ticket.getValue();
+        assertThat(receipt.lines()).extracting(Line::quantity).containsExactly(2, 1);
+        assertThat(receipt.discounts()).containsExactly(new Discount("Coupon BON", 100));
+        assertThat(receipt.total()).isEqualTo(465);
+        assertThat(receipt.pointsEarned()).isEqualTo(5);
+        assertThatIllegalStateException().isThrownBy(() -> checkout.scan("A"));
+        assertThatIllegalStateException().isThrownBy(() -> checkout.cancel("A"));
+        assertThatIllegalStateException().isThrownBy(() -> checkout.applyCoupon(coupon));
+        assertThatIllegalStateException().isThrownBy(checkout::pay);
+        verify(terminal).charge(465);
+        verifyNoMoreInteractions(terminal, printer);
+    }
 }
