@@ -129,4 +129,13 @@ class CheckoutTest {
         checkout.scan("X");
         assertThat(checkout.pointsEarned()).isEqualTo(points);
     }
+
+    @Test
+    void earnsPointsOnDiscountedTotalOnly() {
+        checkout.scan("A");
+        checkout.applyCoupon(new Coupon("BON", 100, 0, TODAY));
+        assertThat(checkout.pointsEarned()).isOne();
+        checkout.applyCoupon(new Coupon("OFFERT", 100, 0, TODAY));
+        assertThat(checkout.pointsEarned()).isZero();
+    }
 }
