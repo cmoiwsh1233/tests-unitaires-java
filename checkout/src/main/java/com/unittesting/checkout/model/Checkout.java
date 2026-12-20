@@ -69,7 +69,11 @@ public class Checkout {
         for (int i = lines.size() - 1; i >= 0; i--) {
             Line line = lines.get(i);
             if (line.product().code().equals(code)) {
-                lines.remove(i);
+                if (line.quantity() == 1) {
+                    lines.remove(i);
+                } else {
+                    line.removeOne();
+                }
                 return;
             }
         }
