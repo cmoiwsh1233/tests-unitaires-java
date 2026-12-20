@@ -78,7 +78,9 @@ public class CarPark {
 
     /** Sells an exit pass for a lost ticket (flat fee). Empty if the payment is refused. */
     public Optional<Ticket> lostTicket() {
-        terminal.charge(Tariff.LOST_TICKET);
+        if (!terminal.charge(Tariff.LOST_TICKET)) {
+            return Optional.empty();
+        }
         Ticket pass = new Ticket(nextNumber++, now());
         pass.recordPayment(Tariff.LOST_TICKET, now());
         return Optional.of(pass);
