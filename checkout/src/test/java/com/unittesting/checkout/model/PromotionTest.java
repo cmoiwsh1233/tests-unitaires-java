@@ -33,4 +33,11 @@ class PromotionTest {
         assertThat(new SecondHalfPrice("A").apply(List.of(line), line.amount()))
                 .get().extracting(Discount::amount).isEqualTo(246);
     }
+
+    @ParameterizedTest
+    @CsvSource({"4999, 0", "5000, 500", "5001, 500"})
+    void inclusiveThreshold(int subtotal, int expected) {
+        var discount = new ThresholdDiscount(5000, 500).apply(List.of(), subtotal);
+        assertThat(discount.map(Discount::amount).orElse(0)).isEqualTo(expected);
+    }
 }
