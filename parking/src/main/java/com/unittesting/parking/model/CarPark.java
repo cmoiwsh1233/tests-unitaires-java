@@ -42,7 +42,7 @@ public class CarPark {
         if (occupied >= capacity) {
             return Optional.empty();
         }
-        Ticket ticket = new Ticket(occupied + 1, now());
+        Ticket ticket = new Ticket(nextNumber++, now());
         occupied++;
         printer.print(ticket);
         entryBarrier.open();
