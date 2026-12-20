@@ -14,7 +14,7 @@ public record SecondHalfPrice(String code) implements Promotion {
             if (l.product().code().equals(code) && !l.product().byWeight()) {
                 int pairs = l.quantity() / 2;
                 if (pairs > 0) {
-                    int half = l.product().price() / 2;
+                    int half = Math.ceilDiv(l.product().price(), 2);
                     return Optional.of(new Discount("2e à -50 % · " + l.product().name(), pairs * half));
                 }
             }
