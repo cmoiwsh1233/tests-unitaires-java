@@ -24,7 +24,7 @@ public class Tariff {
 
     public int price(ZonedDateTime entry, ZonedDateTime exit) {
         Duration stay = Duration.between(entry.toLocalDateTime(), exit.toLocalDateTime());
-        if (stay.compareTo(FREE) < 0) {
+        if (stay.compareTo(FREE) <= 0) {
             return 0;
         }
         long seconds = stay.toSeconds();
