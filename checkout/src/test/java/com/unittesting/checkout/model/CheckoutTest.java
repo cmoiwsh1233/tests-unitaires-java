@@ -78,4 +78,13 @@ class CheckoutTest {
         assertThatIllegalArgumentException().isThrownBy(() -> checkout.cancel("B"));
         assertThat(checkout.subtotal()).isEqualTo(200);
     }
+
+    @ParameterizedTest
+    @CsvSource({"-1, false", "0, true", "1, true"})
+    void checksExpiryAgainstClock(int days, boolean valid) {
+        checkout.scan("A");
+        Coupon coupon = new Coupon("FLASH", 50, 0, TODAY.plusDays(days));
+        assertThat(checkout.applyCoupon(coupon)).isEqualTo(valid);
+        assertThat(checkout.coupons()).hasSize(valid ? 1 : 0);
+    }
 }
