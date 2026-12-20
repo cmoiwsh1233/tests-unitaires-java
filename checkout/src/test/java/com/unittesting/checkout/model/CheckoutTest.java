@@ -205,4 +205,22 @@ class CheckoutTest {
         verify(terminal).charge(465);
         verifyNoMoreInteractions(terminal, printer);
     }
+
+    @Test
+    void cancellationKeepsOnlyEligibleCouponsAndClearsEmptyBasket() {
+        checkout.scan("A");
+        checkout.scan("B");
+        Coupon small = new Coupon("PETIT", 20, 200, TODAY);
+        Coupon large = new Coupon("GRAND", 50, 300, TODAY);
+        Coupon gift = new Coupon("CADEAU", 10, 0, TODAY);
+        checkout.applyCoupon(small);
+        checkout.applyCoupon(large);
+        checkout.applyCoupon(gift);
+        checkout.cancel("B");
+        assertThat(checkout.coupons()).containsExactly(small, gift);
+        assertThat(checkout.total()).isEqualTo(170);
+        checkout.cancel("A");
+        assertThat(checkout.coupons()).isEmpty();
+        assertThat(checkout.discounts()).isEmpty();
+    }
 }
