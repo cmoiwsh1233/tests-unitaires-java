@@ -102,7 +102,7 @@ public class Checkout {
         int subtotal = subtotal();
         List<Discount> result = new ArrayList<>();
         for (Promotion p : promotions) {
-            p.apply(lines, subtotal - result.stream().mapToInt(Discount::amount).sum()).ifPresent(result::add);
+            p.apply(lines, subtotal).ifPresent(result::add);
         }
         for (Coupon c : coupons) {
             result.add(new Discount("Coupon " + c.code(), c.amount()));
