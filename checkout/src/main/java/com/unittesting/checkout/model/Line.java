@@ -16,7 +16,7 @@ public final class Line {
     /** Price of the line, in cents. Weighed products: price per kilo × weight, rounded to the nearest cent. */
     public int amount() {
         if (product.byWeight()) {
-            return product.price() * grams / 1000;
+            return (int) (((long) product.price() * grams + 500) / 1000);
         }
         return product.price() * quantity;
     }
