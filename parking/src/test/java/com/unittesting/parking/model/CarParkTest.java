@@ -135,4 +135,18 @@ class CarParkTest {
         assertThat(ticket.paidAt()).isEqualTo(park.now());
         verifyNoInteractions(terminal);
     }
+
+    @Test
+    void declinedPaymentDoesNotValidateTicket() {
+        Ticket ticket = park.enter().orElseThrow();
+        clock.advance(Duration.ofMinutes(30));
+        when(terminal.charge(240)).thenReturn(false);
+        assertThat(park.pay(ticket)).isFalse();
+
+        assertThat(ticket.isPaid()).isFalse();
+        assertThat(ticket.amountPaid()).isZero();
+        assertThat(ticket.paidAt()).isNull();
+        assertThat(park.amountDue(ticket)).isEqualTo(240);
+        verify(terminal).charge(240);
+    }
 }
