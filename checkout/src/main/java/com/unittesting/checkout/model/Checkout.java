@@ -77,6 +77,7 @@ public class Checkout {
                 return;
             }
         }
+        throw new IllegalArgumentException("Product not in basket: " + code);
     }
 
     /** Adds a coupon if it is valid today, the subtotal reaches its minimum, and it was not used yet. */
