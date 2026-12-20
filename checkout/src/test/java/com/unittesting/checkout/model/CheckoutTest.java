@@ -49,4 +49,15 @@ class CheckoutTest {
         assertThatIllegalStateException().isThrownBy(() -> checkout.scan("F"));
         assertThat(checkout.lines()).isEmpty();
     }
+
+    @Test
+    void groupsUnitsInOrderOfFirstScan() {
+        checkout.scan("A");
+        checkout.scan("B");
+        checkout.scan("A");
+        assertThat(checkout.lines()).extracting(l -> l.product().code()).containsExactly("A", "B");
+        assertThat(checkout.lines()).extracting(Line::quantity).containsExactly(2, 1);
+        assertThat(checkout.subtotal()).isEqualTo(565);
+        verifyNoInteractions(scale);
+    }
 }
