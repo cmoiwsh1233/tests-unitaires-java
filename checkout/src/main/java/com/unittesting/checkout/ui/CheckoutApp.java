@@ -365,7 +365,12 @@ public class CheckoutApp extends Application implements Scale, PaymentTerminal, 
             newCustomer();
             refresh();
         });
-        VBox paper = new VBox(10, printedReceipt, close);
+        ScrollPane details = new ScrollPane(printedReceipt);
+        details.setFitToWidth(true);
+        details.setMinHeight(0);
+        details.setStyle("-fx-background: #fffdf5; -fx-background-color: transparent;");
+        VBox.setVgrow(details, Priority.ALWAYS);
+        VBox paper = new VBox(10, details, close);
         paper.setPadding(new Insets(18));
         paper.setMaxSize(420, Region.USE_PREF_SIZE);
         paper.setStyle("-fx-background-color: #fffdf5; -fx-background-radius: 4;"
